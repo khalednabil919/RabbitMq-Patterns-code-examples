@@ -21,7 +21,7 @@ using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
 
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Direct);
+await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Topic);
 
 var queueName = (await channel.QueueDeclareAsync()).QueueName;
 await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey: rabbitmqConfig.BindingKey, arguments: null);

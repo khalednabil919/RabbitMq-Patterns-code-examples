@@ -26,7 +26,7 @@ namespace Producer.Services
             using var ConnectionFactory = await _factory.CreateConnectionAsync();
             using var channel = await ConnectionFactory.CreateChannelAsync();
 
-            await channel.ExchangeDeclareAsync(exchange: _configuration.ExchangeName, ExchangeType.Direct);
+            await channel.ExchangeDeclareAsync(exchange: _configuration.ExchangeName, ExchangeType.Topic);
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
             await channel.BasicPublishAsync(exchange: _configuration.ExchangeName, routingKey: bindingKey, false, body);
         
