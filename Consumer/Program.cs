@@ -1,9 +1,7 @@
-﻿
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Shared.Configurations;
-using System.Runtime.InteropServices;
 using System.Text;
 
 var confiruration = new ConfigurationBuilder()
@@ -21,15 +19,22 @@ var factory = new ConnectionFactory
 };
 using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
-await channel.QueueDeclareAsync(queue: rabbitmqConfig.QueueName, durable: false, exclusive: false, autoDelete: false, arguments: null);
+
+
+await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Fanout);
+
+var queueName = (await channel.QueueDeclareAsync()).QueueName;
+
+await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey:"", arguments:null);
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (sender, args) =>
 {
     var body = args.Body.ToArray();
     var message = Encoding.UTF8.GetString(body);
-    Console.WriteLine($"Message Received: {message}");
+    Console.WriteLine($"First Consumer : Message Received: {message}");
     await Task.CompletedTask;
 
 };
-await channel.BasicConsumeAsync(queue: rabbitmqConfig.QueueName, autoAck: true, consumer: consumer);
+await channel.BasicConsumeAsync(queue: queueName, autoAck: true, consumer: consumer);
 Console.ReadLine();

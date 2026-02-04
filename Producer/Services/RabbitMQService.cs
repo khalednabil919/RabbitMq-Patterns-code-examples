@@ -25,17 +25,10 @@ namespace Producer.Services
         {
             using var ConnectionFactory = await _factory.CreateConnectionAsync();
             using var channel = await ConnectionFactory.CreateChannelAsync();
-            await channel.QueueDeclareAsync(queue: _configuration.QueueName, durable: false, exclusive: false, autoDelete: false, arguments: null);
+            await channel.ExchangeDeclareAsync(exchange: _configuration.ExchangeName, ExchangeType.Fanout);
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
-            await channel.BasicPublishAsync("", _configuration.QueueName, false, body);
-            // channel.BasicReturnAsync += (_, args) =>
-            //{
-            //    Console.WriteLine(
-            //        "Unroutable message: {ReplyText}, routingKey={RoutingKey}",
-            //        args.ReplyText,
-            //        args.RoutingKey);
-                
-            //};
+            await channel.BasicPublishAsync(exchange: _configuration.ExchangeName, routingKey: "", false, body);
+        
         }
     }
 }
