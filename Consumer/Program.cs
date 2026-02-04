@@ -21,11 +21,11 @@ using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
 
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Fanout);
+await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Direct);
 
 var queueName = (await channel.QueueDeclareAsync()).QueueName;
 
-await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey:"", arguments:null);
+await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey:rabbitmqConfig.BindingKey, arguments:null);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (sender, args) =>

@@ -21,13 +21,14 @@ namespace Producer.Services
                 
             };
         }
-        public async Task Publish<T>(T message)
+        public async Task Publish<T>(T message, string bindingKey)
         {
             using var ConnectionFactory = await _factory.CreateConnectionAsync();
             using var channel = await ConnectionFactory.CreateChannelAsync();
-            await channel.ExchangeDeclareAsync(exchange: _configuration.ExchangeName, ExchangeType.Fanout);
+
+            await channel.ExchangeDeclareAsync(exchange: _configuration.ExchangeName, ExchangeType.Direct);
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
-            await channel.BasicPublishAsync(exchange: _configuration.ExchangeName, routingKey: "", false, body);
+            await channel.BasicPublishAsync(exchange: _configuration.ExchangeName, routingKey: bindingKey, false, body);
         
         }
     }

@@ -15,11 +15,11 @@ namespace Producer.Controllers
             _rabbitMQService = rabbitMQService;
         }
         [HttpPost]
-        public async Task<IActionResult> SendMessage([FromBody] FirstDemoMessage firstDemoMessage)
+        public async Task<IActionResult> SendMessage([FromBody] FirstDemoMessage firstDemoMessage,string bindingKey)
         {
             try
             {
-                await _rabbitMQService.Publish(firstDemoMessage);
+                await _rabbitMQService.Publish(firstDemoMessage, bindingKey);
                 return Ok("Ok");
             }
             catch (Exception ex) 
