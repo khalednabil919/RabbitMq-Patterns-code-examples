@@ -1,7 +1,9 @@
-﻿namespace Producer.Services
+﻿using Shared.Messages;
+
+namespace Producer.Services
 {
     public interface IRabbitMQService
     {
-        public Task Publish<T>(T message);
+        public Task Publish(CompetingConsumerMessage message);
     }
 }

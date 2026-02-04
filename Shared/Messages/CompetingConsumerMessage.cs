@@ -7,11 +7,9 @@ using System.Threading.Tasks;
 
 namespace Shared.Messages
 {
-    public class FirstDemoMessage
+    public class CompetingConsumerMessage
     {
-        public string Title { get; set; }
+        public int Id { get; set; }
         public string Content { get; set; }
-        public string From { get; set; }
-        public string To { get; set; }
     }
 }

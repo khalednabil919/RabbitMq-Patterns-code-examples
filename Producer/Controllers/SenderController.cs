@@ -15,7 +15,7 @@ namespace Producer.Controllers
             _rabbitMQService = rabbitMQService;
         }
         [HttpPost]
-        public async Task<IActionResult> SendMessage([FromBody] FirstDemoMessage firstDemoMessage)
+        public async Task<IActionResult> SendMessage([FromBody] CompetingConsumerMessage firstDemoMessage)
         {
             try
             {
