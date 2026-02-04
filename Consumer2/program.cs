@@ -21,19 +21,23 @@ using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
 
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Topic);
 
-var queueName = (await channel.QueueDeclareAsync()).QueueName;
-await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey: rabbitmqConfig.BindingKey, arguments: null);
+await channel.QueueDeclareAsync(queue: rabbitmqConfig.QueueName, exclusive: false);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (sender, args) =>
 {
     var body = args.Body.ToArray();
     var message = Encoding.UTF8.GetString(body);
-    Console.WriteLine($"Second Consumer : Message Received: {message}");
-    await Task.CompletedTask;
+    Console.WriteLine($"Server Recevied Request: {message}\n{args.BasicProperties.CorrelationId}");
+    var replyMessage = $"Reply: Hope you are enjoiyng this playlist\n{args.BasicProperties.CorrelationId}";
+    var replyBody = Encoding.UTF8.GetBytes(replyMessage);
 
+    var properites = new BasicProperties
+    {
+    };
+    await channel.BasicPublishAsync("", args.BasicProperties.ReplyTo!, true, properites, replyBody);
+    await Task.CompletedTask;
 };
-await channel.BasicConsumeAsync(queue: queueName, autoAck: true, consumer: consumer);
+await channel.BasicConsumeAsync(queue: rabbitmqConfig.QueueName, autoAck: true, consumer: consumer);
 Console.ReadLine();

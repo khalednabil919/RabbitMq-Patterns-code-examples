@@ -9,7 +9,6 @@ var confiruration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
     .Build();
 
-
 var rabbitmqConfig = confiruration.GetSection(nameof(RabbitMQConfiguration)).Get<RabbitMQConfiguration>();
 var factory = new ConnectionFactory
 {
@@ -20,21 +19,28 @@ var factory = new ConnectionFactory
 using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
-
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Topic);
-
-var queueName = (await channel.QueueDeclareAsync()).QueueName;
-
-await channel.QueueBindAsync(queue: queueName, exchange: rabbitmqConfig.ExchangeName, routingKey:rabbitmqConfig.BindingKey, arguments:null);
+var replyQueue = (await channel.QueueDeclareAsync(queue: "", exclusive: true));
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (sender, args) =>
 {
     var body = args.Body.ToArray();
     var message = Encoding.UTF8.GetString(body);
-    Console.WriteLine($"First Consumer : Message Received: {message}");
+    Console.WriteLine($"Second Consumer : Message Received: {message}");
     await Task.CompletedTask;
 
 };
-await channel.BasicConsumeAsync(queue: queueName, autoAck: true, consumer: consumer);
+await channel.BasicConsumeAsync(queue: replyQueue.QueueName, autoAck: true, consumer: consumer);
+
+var properites = new BasicProperties
+{
+    ReplyTo = replyQueue.QueueName,
+    CorrelationId = Guid.NewGuid().ToString()
+};
+var message = "Hey Code Melters";
+var body = Encoding.UTF8.GetBytes(message);
+Console.WriteLine($"Client Sending Request: {message}\n{properites.CorrelationId}");
+await channel.QueueDeclareAsync(queue: rabbitmqConfig.QueueName, exclusive: false);
+await channel.BasicPublishAsync("", rabbitmqConfig.QueueName, true, properites, body);
+
 Console.ReadLine();
