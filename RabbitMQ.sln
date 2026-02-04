@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36908.2 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Producer", "Producer\Producer.csproj", "{05039E6F-E5EE-4AD3-93C3-D8222F91D24E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Consumer", "Consumer\Consumer.csproj", "{0410DE08-51FD-4F91-B679-FC00EC4AF07D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{CBE7CBA7-7357-432C-91C1-C506BB427F4C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{05039E6F-E5EE-4AD3-93C3-D8222F91D24E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{05039E6F-E5EE-4AD3-93C3-D8222F91D24E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{05039E6F-E5EE-4AD3-93C3-D8222F91D24E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{05039E6F-E5EE-4AD3-93C3-D8222F91D24E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0410DE08-51FD-4F91-B679-FC00EC4AF07D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0410DE08-51FD-4F91-B679-FC00EC4AF07D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0410DE08-51FD-4F91-B679-FC00EC4AF07D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0410DE08-51FD-4F91-B679-FC00EC4AF07D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CBE7CBA7-7357-432C-91C1-C506BB427F4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBE7CBA7-7357-432C-91C1-C506BB427F4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBE7CBA7-7357-432C-91C1-C506BB427F4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBE7CBA7-7357-432C-91C1-C506BB427F4C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {81E165C5-CF89-47D1-80A9-027500AE5C6F}
+	EndGlobalSection
+EndGlobal
