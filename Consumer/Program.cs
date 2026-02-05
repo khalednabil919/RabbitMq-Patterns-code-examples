@@ -22,40 +22,21 @@ var factory = new ConnectionFactory
 using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.ExchangeName, type: ExchangeType.Direct);
-await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.DLExchangeName, type: ExchangeType.Fanout);
+await channel.ExchangeDeclareAsync(exchange: rabbitmqConfig.SecondExchangeName, type: ExchangeType.Fanout);
 
-var arguments = new Dictionary<string, object>
-{
-    { "x-dead-letter-exchange", rabbitmqConfig.DLExchangeName },
-    { "x-message-ttl", 1000}
-};
 
-await channel.QueueDeclareAsync(queue: rabbitmqConfig.QueueName, arguments:arguments);
-await channel.QueueBindAsync(queue: rabbitmqConfig.QueueName, exchange: rabbitmqConfig.ExchangeName, routingKey:"");
+await channel.QueueDeclareAsync(queue: rabbitmqConfig.QueueName);
+await channel.QueueBindAsync(queue: rabbitmqConfig.QueueName, exchange: rabbitmqConfig.SecondExchangeName, routingKey:"");
 
-var mainConsumer = new AsyncEventingBasicConsumer(channel);
-mainConsumer.ReceivedAsync +=  (model, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync +=  (model, ea) =>
 {
     var body = ea.Body.ToArray();
     var message = Encoding.UTF8.GetString(body);
-    Console.WriteLine($"Main - Received new message: {message}");
+    Console.WriteLine($"Received new message: {message}");
     return Task.CompletedTask;
 };
+await channel.BasicConsumeAsync(queue: rabbitmqConfig.QueueName, autoAck: false, consumer: consumer);
 
-await channel.QueueDeclareAsync(queue: rabbitmqConfig.DLXQueueName);
-await channel.QueueBindAsync(queue: rabbitmqConfig.DLXQueueName, exchange: rabbitmqConfig.DLExchangeName, routingKey: "");
-
-
-var dlxConsumer = new AsyncEventingBasicConsumer(channel);
-dlxConsumer.ReceivedAsync += (model, ea) =>
-{
-    var body = ea.Body.ToArray();
-    var message = Encoding.UTF8.GetString(body);
-    Console.WriteLine($"Main - Received new message: {message}");
-    return Task.CompletedTask;
-};
-
-await channel.BasicConsumeAsync(queue: rabbitmqConfig.DLXQueueName, consumer: dlxConsumer);
-
+Console.WriteLine("Consuming");
 Console.ReadLine();
